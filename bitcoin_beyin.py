@@ -32,7 +32,7 @@ def puanla(s):
  if r>78:puan-=15;sebep.append("Sismis")
  return s,puan,round(r),fiyat,sebep
 r=requests.get(f"{BASE}/api/v3/ticker/24hr",timeout=15).json()
-liste=[x for x in r if x["symbol"].endswith("USDT") and not any(a in x["symbol"] for a in ["UP","DOWN","USDC","FDUSD"])]
+liste=[x for x in r if x["symbol"].endswith("USDT") and not any(a in x["symbol"] for a in ["UP","DOWN","USDC","FDUSD","UUSDT","EURUSDT","RLUSDUSDT","TUSDUSDT","DAIUSDT"])]
 liste.sort(key=lambda x:float(x["quoteVolume"]),reverse=True)
 sonuc=[]
 for x in liste[:80]:
