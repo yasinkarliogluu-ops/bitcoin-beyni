@@ -12,4 +12,10 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install requests
-      - run: python bitcoin_beyin.py
+      - run: python bitcoin_beyin.py       
+      - run: |
+          git config user.name "beyin"
+          git config user.email "beyin@beyin.com"
+          git add kasa.json
+          git diff --cached --quiet || git commit -m "kasa"
+          git push
