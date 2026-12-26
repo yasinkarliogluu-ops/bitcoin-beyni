@@ -1,0 +1,47 @@
+import requests, time
+BASE="https://api.binance.com"
+def ema(f,p):
+ k=2/(p+1);e=f[0]
+ for x in f[1:]:e=x*k+e*(1-k)
+ return e
+def rsi(f,p=14):
+ g=l=0
+ for i in range(-p,0):
+  d=f[i]-f[i-1]
+  if d>0:g+=d
+  else:l-=d
+ return 100 if l==0 else 100-100/(1+(g/p)/(l/p))
+def puanla(s):
+ try:
+  d=requests.get(f"{BASE}/api/v3/klines",params={"symbol":s,"interval":"15m","limit":210},timeout=15).json()
+  f=[float(x[4]) for x in d];h=[float(x[5]) for x in d]
+ except:return None
+ if len(f)<200:return None
+ fiyat=f[-1];e20,e50,e200=ema(f,20),ema(f,50),ema(f,200);r=rsi(f)
+ oran=h[-1]/(sum(h[-21:-1])/20);direnc=max(f[-51:-1]);puan=0;sebep=[]
+ if fiyat>e20>e50:puan+=15;sebep.append("Trend yukari")
+ if fiyat>e200:puan+=10;sebep.append("EMA200 ustu")
+ if oran>=2:puan+=25;sebep.append(f"Hacim x{oran:.1f}")
+ elif oran>=1.5:puan+=15;sebep.append(f"Hacim x{oran:.1f}")
+ elif oran>=1.2:puan+=8
+ if 50<=r<=70:puan+=20;sebep.append(f"RSI {r:.0f}")
+ elif 45<=r<50:puan+=10
+ if fiyat>direnc:puan+=20;sebep.append("Direnc kirildi")
+ elif fiyat>direnc*0.99:puan+=10;sebep.append("Dirence yakin")
+ if f[-1]>f[-5]:puan+=10
+ if r>78:puan-=15;sebep.append("Sismis")
+ return s,puan,round(r),fiyat,sebep
+r=requests.get(f"{BASE}/api/v3/ticker/24hr",timeout=15).json()
+liste=[x for x in r if x["symbol"].endswith("USDT") and not any(a in x["symbol"] for a in ["UP","DOWN","USDC","FDUSD"])]
+liste.sort(key=lambda x:float(x["quoteVolume"]),reverse=True)
+sonuc=[]
+for x in liste[:80]:
+ s=puanla(x["symbol"])
+ if s:sonuc.append(s)
+ time.sleep(0.05)
+sonuc.sort(key=lambda x:x[1],reverse=True)
+print("EN IYI 10 COIN:")
+for s,puan,r,fiyat,sebep in sonuc[:10]:
+ print(f"{s}: {puan}/100 RSI:{r} Fiyat:{fiyat} {', '.join(sebep)}")
+if sonuc and sonuc[0][1]>=85:print("SINYAL:",sonuc[0][0],sonuc[0][1],"puan - TEST ALIM")
+else:print("85 ustu yok, alim yok")
