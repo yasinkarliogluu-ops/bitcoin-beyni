@@ -1,5 +1,5 @@
 import requests, time
-BASE="https://api.binance.com"
+BASE="https://data-api.binance.vision"
 def ema(f,p):
  k=2/(p+1);e=f[0]
  for x in f[1:]:e=x*k+e*(1-k)
