@@ -63,4 +63,7 @@ elif sonuc and sonuc[0][1]>=85:
 toplam=kasa["usdt"]+(kasa["pozisyon"]["tutar"] if kasa["pozisyon"] else 0)
 print("KASA:",round(toplam,2),"USDT | Nakit:",round(kasa["usdt"],2))
 json.dump(kasa,open("kasa.json","w"))
+t=os.environ.get("TELEGRAM_TOKEN");c=os.environ.get("TELEGRAM_CHAT")
+mesaj=f"Bitcoin Beyni\nEn iyi: {sonuc[0][0]} {sonuc[0][1]} puan\nKasa: {round(toplam,2)} USDT\nPozisyon: {kasa['pozisyon']}"
+requests.post(f"https://api.telegram.org/bot{t}/sendMessage",data={"chat_id":c,"text":mesaj})
 
