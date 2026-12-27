@@ -33,4 +33,4 @@ def puanla(s):
    elif fr<-0.0001 and oi_artis>1.01:puan+=15;sebep.append(f"SIKISMA HAZIR Funding ters {fr*100:.3f} OI x{oi_artis:.2f}")
    elif fr<-0.0001:puan+=5;sebep.append(f"Funding ters {fr*100:.3f} OI x{oi_artis:.2f}")
   except Exception:pass
-  return (s,puan,r,fiyat
+  return (s,puan,r,fiyat,sebep)
