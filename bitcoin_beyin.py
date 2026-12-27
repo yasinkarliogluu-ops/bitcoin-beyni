@@ -34,4 +34,14 @@ def puanla(s):
    return puan,sebep,fiyat,r,oran,degisim
  except:return None
 def gonder(mesaj):
- token=os.environ.get("BOT_TOKEN");chat
+ token=os.environ.get("BOT_TOKEN");chat=os.environ.get("CHAT_ID")
+  requests.post(f"https://api.telegram.org/bot{token}/sendMessage",data={"chat_id":chat,"text":mesaj},timeout=10)
+gonder("Bitcoin Beyin basladi")
+while True:
+  try:
+    for s in TREND:
+      x=puanla(s)
+      if x and x[0]>=60:gonder(f"{s} PUAN {x[0]}\nFiyat {x[2]} RSI {x[3]} Hacim x{x[4]:.1f} 24s %{x[5]:.1f}\n"+", ".join(x[1]))
+      time.sleep(1)
+  except Exception as e:print(e)
+  time.sleep(300)
