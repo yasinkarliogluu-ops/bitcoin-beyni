@@ -62,7 +62,7 @@ if sonuc and sonuc[0][1]>=85:print("SINYAL:",sonuc[0][0],sonuc[0][1],"puan - TES
 else:print("85 ustu yok, alim yok")
 import json,os
 kasa=json.load(open("kasa.json")) if os.path.exists("kasa.json") else {"usdt":100.0,"pozisyon":None}
-fiyatlar={s[0]:s[3] for s in sonuc};esik=85+(5 if len(kasa.get("defter",[]))>=3 and sum(x["kar"] for x in kasa["defter"][-3:])<0 else 0);btc=float(requests.get("https://data-api.binance.vision/api/v3/ticker/24hr?symbol=BTCUSDT",timeout=10).json()["priceChangePercent"]);print("BTC 24S:",btc);esik+=15 if btc<-3 else 0;esik+=10 if sonuc and sum(x["kar"] for x in kasa.get("defter",[]) if x["sembol"]==sonuc[0][0])<0 else 0;esik+=10 if sum(x["kar"] for x in kasa.get("defter",[]) if x.get("saat")==__import__("datetime").datetime.now().hour)<0 else 0;print("ESIK:",esik)
+fiyatlar={s[0]:s[3] for s in sonuc};esik=65+(5 if len(kasa.get("defter",[]))>=3 and sum(x["kar"] for x in kasa["defter"][-3:])<0 else 0);btc=float(requests.get("https://data-api.binance.vision/api/v3/ticker/24hr?symbol=BTCUSDT",timeout=10).json()["priceChangePercent"]);print("BTC 24S:",btc);esik+=15 if btc<-3 else 0;esik+=10 if sonuc and sum(x["kar"] for x in kasa.get("defter",[]) if x["sembol"]==sonuc[0][0])<0 else 0;esik+=10 if sum(x["kar"] for x in kasa.get("defter",[]) if x.get("saat")==__import__("datetime").datetime.now().hour)<0 else 0;print("ESIK:",esik)
 pozisyonlar=kasa.get("pozisyonlar") or ([kasa["pozisyon"]] if kasa.get("pozisyon") else [])
 durum=[]
 for p in list(pozisyonlar):
