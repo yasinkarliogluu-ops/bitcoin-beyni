@@ -1,5 +1,7 @@
 import requests, time
 BASE="https://data-api.binance.vision"
+try:TREND={x["item"]["symbol"].upper()+"USDT" for x in requests.get("https://api.coingecko.com/api/v3/search/trending",timeout=10).json()["coins"]}
+except:TREND=set()
 def ema(f,p):
  k=2/(p+1);e=f[0]
  for x in f[1:]:e=x*k+e*(1-k)
@@ -54,7 +56,7 @@ try:
  kotu=sum(any(k in b for k in ["hack","lawsuit","ban","crash","exploit","fraud"]) for b in basliklar)
  haber=max(-10,min(10,(iyi-kotu)*2))
 except:haber=0
-print("HABER:",haber);sonuc=[(s,p+haber,r,f,b) for s,p,r,f,b in sonuc];sonuc.sort(key=lambda x:x[1],reverse=True)
+print("HABER:",haber);sonuc=[(s,p+haber+(15 if s in TREND else 0),r,f,b) for s,p,r,f,b in sonuc];sonuc.sort(key=lambda x:x[1],reverse=True)
 print("EN IYI 10 COIN:")
 for s,puan,r,fiyat,sebep in sonuc[:10]:
  print(f"{s}: {puan}/100 RSI:{r} Fiyat:{fiyat} {', '.join(sebep)}")
