@@ -44,7 +44,17 @@ for x in liste[:80]:
  if s:sonuc.append(s)
  time.sleep(0.05)
 sonuc.sort(key=lambda x:x[1],reverse=True);his=int(requests.get("https://api.alternative.me/fng/",timeout=10).json()["data"][0]["value"]);print("HIS:",his);sonuc=[(s,p+(10 if his>=55 else -10 if his<=35 else 0),r,f,b) for s,p,r,f,b in sonuc];sonuc.sort(key=lambda x:x[1],reverse=True)
-
+try:
+ import xml.etree.ElementTree as ET
+ basliklar=[]
+ for u in ["https://www.coindesk.com/arc/outboundfeeds/rss/","https://cointelegraph.com/rss"]:
+  kok=ET.fromstring(requests.get(u,timeout=10).content)
+  basliklar+=[i.findtext("title","").lower() for i in kok.iter("item")][:5]
+ iyi=sum(any(k in b for k in ["etf","listing","partnership","launch","approval","record"]) for b in basliklar)
+ kotu=sum(any(k in b for k in ["hack","lawsuit","ban","crash","exploit","fraud"]) for b in basliklar)
+ haber=max(-10,min(10,(iyi-kotu)*2))
+except:haber=0
+print("HABER:",haber);sonuc=[(s,p+haber,r,f,b) for s,p,r,f,b in sonuc];sonuc.sort(key=lambda x:x[1],reverse=True)
 print("EN IYI 10 COIN:")
 for s,puan,r,fiyat,sebep in sonuc[:10]:
  print(f"{s}: {puan}/100 RSI:{r} Fiyat:{fiyat} {', '.join(sebep)}")
