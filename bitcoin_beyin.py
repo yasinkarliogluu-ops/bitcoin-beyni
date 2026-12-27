@@ -30,6 +30,10 @@ def puanla(s):
  elif fiyat>direnc*0.99:puan+=10;sebep.append("Dirence yakin")
  if f[-1]>f[-5]:puan+=10
  if r>78:puan-=15;sebep.append("Sismis")
+ if ema(f,12)>ema(f,26):puan+=10;sebep.append("MACD yukari")
+ if f[-1]>f[-13]:puan+=10;sebep.append("Momentum")
+ if f[-1]/f[-9]>1.08:puan-=20;sebep.append("Asiri pump")
+ if f[-1]<e20:puan-=10
  return s,puan,round(r),fiyat,sebep
 r=requests.get(f"{BASE}/api/v3/ticker/24hr",timeout=15).json()
 liste=[x for x in r if x["symbol"].endswith("USDT") and not any(a in x["symbol"] for a in ["UP","DOWN","USDC","FDUSD","UUSDT","EURUSDT","RLUSDUSDT","TUSDUSDT","DAIUSDT"])]
