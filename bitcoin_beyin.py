@@ -38,9 +38,9 @@ def puanla(s):
  if f[-1]<e20:puan-=10
  if True:
    try:
-    fr=float(requests.get("https://api.bybit.com/v5/market/tickers",params={"category":"linear","symbol":s},timeout=5).json()["result"]["list"][0]["fundingRate"])
-    oi=requests.get("https://api.bybit.com/v5/market/open-interest",params={"category":"linear","symbol":s,"intervalTime":"15min","limit":2},timeout=5).json()["result"]["list"]
-    oi_artis=float(oi[0]["openInterest"])/float(oi[-1]["openInterest"]) if len(oi)>1 else 1
+    fr=float(requests.get("https://www.okx.com/api/v5/public/funding-rate",params={"instId":s[:-4]+"-USDT-SWAP"},timeout=5).json()["data"][0]["fundingRate"])
+    oi=requests.get("https://www.okx.com/api/v5/rubik/stat/contracts/open-interest-history",params={"instId":s[:-4]+"-USDT-SWAP","period":"5m","limit":2},timeout=5).json()["data"]
+    oi_artis=float(oi[0][1])/float(oi[-1][1]) if len(oi)>1 else 1
     if fr<0 and oi_artis>1.03 and oran>=1.5:puan+=40;sebep.append(f"SIKISMA funding {fr*100:.3f} OI x{oi_artis:.2f}")
     elif fr<0:puan+=5;sebep.append(f"Funding ters {fr*100:.3f}")
    except Exception as e:sebep.append(f"HATA {str(e)[:40]}")
