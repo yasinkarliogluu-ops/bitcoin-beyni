@@ -62,7 +62,7 @@ if sonuc and sonuc[0][1]>=85:print("SINYAL:",sonuc[0][0],sonuc[0][1],"puan - TES
 else:print("85 ustu yok, alim yok")
 import json,os
 kasa=json.load(open("kasa.json")) if os.path.exists("kasa.json") else {"usdt":100.0,"pozisyon":None}
-fiyatlar={s[0]:s[3] for s in sonuc}
+fiyatlar={s[0]:s[3] for s in sonuc};esik=85+(5 if len(kasa.get("defter",[]))>=3 and sum(x["kar"] for x in kasa["defter"][-3:])<0 else 0)
 if kasa["pozisyon"]:
 
  p=kasa["pozisyon"];f=fiyatlar.get(p["sembol"])
@@ -70,10 +70,10 @@ if kasa["pozisyon"]:
   d=(f-p["alis"])/p["alis"]
   print("POZISYON:",p["sembol"],f"%{d*100:.2f}")
   if d<=-0.03 or d>=0.06:
-   kasa["usdt"]+=p["tutar"]*(1+d);print("SATTI:",p["sembol"],f"%{d*100:.2f}");kasa["pozisyon"]=None
-elif sonuc and sonuc[0][1]>=85:
+   kasa["usdt"]+=p["tutar"]*(1+d);print("SATTI:",p["sembol"],f"%{d*100:.2f}");kasa["pozisyon"]=None;kasa.setdefault("defter",[]).append({"sembol":p["sembol"],"puan":p.get("puan",0),"kar":round(d*100,2)})
+elif sonuc and sonuc[0][1]>=esik:
  tutar=kasa["usdt"]*0.20;kasa["usdt"]-=tutar
- kasa["pozisyon"]={"sembol":sonuc[0][0],"alis":sonuc[0][3],"tutar":tutar}
+ kasa["pozisyon"]={"sembol":sonuc[0][0],"alis":sonuc[0][3],"tutar":tutar,"puan":sonuc[0][1]}
  print("TEST ALDI:",sonuc[0][0],round(tutar,2),"USDT")
 toplam=kasa["usdt"]+(kasa["pozisyon"]["tutar"] if kasa["pozisyon"] else 0)
 print("KASA:",round(toplam,2),"USDT | Nakit:",round(kasa["usdt"],2))
