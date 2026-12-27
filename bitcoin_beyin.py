@@ -42,7 +42,7 @@ def puanla(s):
     oi=requests.get("https://www.okx.com/api/v5/rubik/stat/contracts/open-interest-history",params={"instId":s[:-4]+"-USDT-SWAP","period":"1H","limit":5},timeout=5).json()["data"]
     oi_artis=float(oi[0][1])/float(oi[-1][1]) if len(oi)>1 else 1
     if fr<0 and oi_artis>1.01 and oran>=1.3:puan+=25;sebep.append(f"SIKISMA funding {fr*100:.3f} OI x{oi_artis:.2f}")
-    elif fr<0:puan+=5;sebep.append(f"Funding ters {fr*100:.3f} OI x{oi_artis:.2f}")
+    elif fr<0 and oi_artis>1.01:puan+=15;sebep.append(f"SIKISMA HAZIR  Funding ters {fr*100:.3f} OI x{oi_artis:.2f}")
    except Exception as e:sebep.append(f"HATA {str(e)[:40]}")
    return s,puan,round(r),fiyat,sebep
 r=requests.get(f"{BASE}/api/v3/ticker/24hr",timeout=15).json()
