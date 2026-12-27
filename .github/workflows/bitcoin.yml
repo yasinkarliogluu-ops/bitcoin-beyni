@@ -8,22 +8,16 @@ permissions:
 concurrency: bitcoin
 jobs:
   tara:
-    runs-on: ubuntu-latest    
+    runs-on: ubuntu-latest
     env:
       TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
       TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
       BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-  CHAT_ID: ${{ secrets.TELEGRAM_CHAT }}
+      CHAT_ID: ${{ secrets.TELEGRAM_CHAT }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - run: pip install requests
-      - run: python bitcoin_beyin.py       
-      - run: |
-          git config user.name "beyin"
-          git config user.email "beyin@beyin.com"
-          git add kasa.json
-          git diff --cached --quiet || git commit -m "kasa"
-          git push
+      - run: python bitcoin_beyin.py
