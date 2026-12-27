@@ -63,22 +63,27 @@ else:print("85 ustu yok, alim yok")
 import json,os
 kasa=json.load(open("kasa.json")) if os.path.exists("kasa.json") else {"usdt":100.0,"pozisyon":None}
 fiyatlar={s[0]:s[3] for s in sonuc};esik=85+(5 if len(kasa.get("defter",[]))>=3 and sum(x["kar"] for x in kasa["defter"][-3:])<0 else 0);btc=float(requests.get("https://data-api.binance.vision/api/v3/ticker/24hr?symbol=BTCUSDT",timeout=10).json()["priceChangePercent"]);print("BTC 24S:",btc);esik+=15 if btc<-3 else 0;esik+=10 if sonuc and sum(x["kar"] for x in kasa.get("defter",[]) if x["sembol"]==sonuc[0][0])<0 else 0;esik+=10 if sum(x["kar"] for x in kasa.get("defter",[]) if x.get("saat")==__import__("datetime").datetime.now().hour)<0 else 0;print("ESIK:",esik)
-if kasa["pozisyon"]:
-
- p=kasa["pozisyon"];f=fiyatlar.get(p["sembol"])
- if f:
-  d=(f-p["alis"])/p["alis"]
-  print("POZISYON:",p["sembol"],f"%{d*100:.2f}")
-  if d<=-0.03 or d>=0.06:
-   kasa["usdt"]+=p["tutar"]*(1+d);print("SATTI:",p["sembol"],f"%{d*100:.2f}");kasa["pozisyon"]=None;kasa.setdefault("defter",[]).append({"sembol":p["sembol"],"puan":p.get("puan",0),"kar":round(d*100,2),"saat":__import__("datetime").datetime.now().hour})
-elif sonuc and sonuc[0][1]>=esik:
- tutar=kasa["usdt"]*0.20;kasa["usdt"]-=tutar
- kasa["pozisyon"]={"sembol":sonuc[0][0],"alis":sonuc[0][3],"tutar":tutar,"puan":sonuc[0][1]}
- print("TEST ALDI:",sonuc[0][0],round(tutar,2),"USDT")
-toplam=kasa["usdt"]+(kasa["pozisyon"]["tutar"] if kasa["pozisyon"] else 0)
-print("KASA:",round(toplam,2),"USDT | Nakit:",round(kasa["usdt"],2))
+pozisyonlar=kasa.get("pozisyonlar") or ([kasa["pozisyon"]] if kasa.get("pozisyon") else [])
+durum=[]
+for p in list(pozisyonlar):
+ f=fiyatlar.get(p["sembol"])
+ if not f:
+  try:f=float(requests.get("https://data-api.binance.vision/api/v3/ticker/price",params={"symbol":p["sembol"]},timeout=10).json()["price"])
+  except:f=p["alis"]
+ p["son"]=f;d=(f-p["alis"])/p["alis"]
+ if d<=-0.03 or d>=0.06:
+  kasa["usdt"]+=p["tutar"]*(1+d);pozisyonlar.remove(p);durum.append(f"SATTI {p['sembol']} %{d*100:+.2f}")
+  kasa.setdefault("defter",[]).append({"sembol":p["sembol"],"puan":p.get("puan",0),"kar":round(d*100,2),"saat":__import__("datetime").datetime.now().hour})
+ else:durum.append(f"{p['sembol']} %{d*100:+.2f} = {p['tutar']*(1+d):.2f} USDT")
+for s,puan,r,fiyat,se in sonuc:
+ if len(pozisyonlar)>=4 or puan<esik or kasa["usdt"]<10:break
+ if s in [p["sembol"] for p in pozisyonlar]:continue
+ tutar=min(25.0,kasa["usdt"]);kasa["usdt"]-=tutar;pozisyonlar.append({"sembol":s,"alis":fiyat,"son":fiyat,"tutar":tutar,"puan":puan});durum.append(f"YENI ALDI {s} {tutar:.2f} USDT Puan:{puan}")
+kasa["pozisyonlar"]=pozisyonlar;kasa["pozisyon"]=pozisyonlar[0] if pozisyonlar else None
+toplam=kasa["usdt"]+sum(p["tutar"]*p.get("son",p["alis"])/p["alis"] for p in pozisyonlar)
+print("KASA:",round(toplam,2),"Nakit:",round(kasa["usdt"],2),durum)
 json.dump(kasa,open("kasa.json","w"))
 t=os.environ.get("TELEGRAM_TOKEN");c=os.environ.get("TELEGRAM_CHAT")
-mesaj=f"Bitcoin Beyni\nEn iyi: {sonuc[0][0]} {sonuc[0][1]} puan\nKasa: {round(toplam,2)} USDT\nPozisyon: {kasa['pozisyon']}"
+mesaj=f"Bitcoin Beyni\nEn iyi: {sonuc[0][0]} {sonuc[0][1]} puan\nKasa: {toplam:.2f} USDT ({toplam-100:+.2f})\nNakit: {kasa['usdt']:.2f} USDT\n"+"\n".join(durum or ["Pozisyon yok"])
 if __import__("datetime").datetime.now().minute%15<5:requests.post(f"https://api.telegram.org/bot{t}/sendMessage",data={"chat_id":c,"text":mesaj})
 
