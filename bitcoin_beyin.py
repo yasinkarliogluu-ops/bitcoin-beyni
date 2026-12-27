@@ -43,7 +43,8 @@ for x in liste[:80]:
  s=puanla(x["symbol"])
  if s:sonuc.append(s)
  time.sleep(0.05)
-sonuc.sort(key=lambda x:x[1],reverse=True)
+sonuc.sort(key=lambda x:x[1],reverse=True);his=int(requests.get("https://api.alternative.me/fng/",timeout=10).json()["data"][0]["value"]);print("HIS:",his);sonuc=[(s,p+(10 if his>=55 else -10 if his<=35 else 0),r,f,b) for s,p,r,f,b in sonuc];sonuc.sort(key=lambda x:x[1],reverse=True)
+
 print("EN IYI 10 COIN:")
 for s,puan,r,fiyat,sebep in sonuc[:10]:
  print(f"{s}: {puan}/100 RSI:{r} Fiyat:{fiyat} {', '.join(sebep)}")
