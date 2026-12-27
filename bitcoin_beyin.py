@@ -163,6 +163,7 @@ while True:
     try:
         for s in TREND:
             x = puanla(s)
+            print(s, x[0] if x else None, flush=True)
 
             if x and x[0] >= 60:
                 gonder(
