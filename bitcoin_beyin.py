@@ -1,4 +1,4 @@
-
+print("BASLADI", flush=True)
 import requests
 import time
 import os
