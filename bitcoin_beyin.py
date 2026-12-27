@@ -36,7 +36,7 @@ def puanla(s):
  if f[-1]<e20:puan-=10
  return s,puan,round(r),fiyat,sebep
 r=requests.get(f"{BASE}/api/v3/ticker/24hr",timeout=15).json()
-liste=[x for x in r if x["symbol"].endswith("USDT") and not any(a in x["symbol"] for a in ["UP","DOWN","USDC","FDUSD","UUSDT","EURUSDT","RLUSDUSDT","TUSDUSDT","DAIUSDT"])]
+liste=[x for x in r if x["symbol"].endswith("USDT") and not any(a in x["symbol"] for a in ["UP","DOWN","USDC","FDUSD","UUSDT","EURUSDT","RLUSDUSDT","TUSDUSDT","DAIUSDT","USD1USDT","BFUSDUSDT","XUSDUSDT"])]
 liste.sort(key=lambda x:float(x["quoteVolume"]),reverse=True)
 sonuc=[]
 for x in liste[:80]:
@@ -71,7 +71,7 @@ for p in list(pozisyonlar):
   try:f=float(requests.get("https://data-api.binance.vision/api/v3/ticker/price",params={"symbol":p["sembol"]},timeout=10).json()["price"])
   except:f=p["alis"]
  p["son"]=f;d=(f-p["alis"])/p["alis"]
- if d<=-0.015 or d>=0.015 or time.time()-p.get("zaman",0)>21600:
+ if d<=-0.01 or d>=0.01 or time.time()-p.get("zaman",0)>7200:
   kasa["usdt"]+=p["tutar"]*(1+d);pozisyonlar.remove(p);durum.append(f"SATTI {p['sembol']} %{d*100:+.2f}")
   kasa.setdefault("defter",[]).append({"sembol":p["sembol"],"puan":p.get("puan",0),"kar":round(d*100,2),"saat":__import__("datetime").datetime.now().hour})
  else:durum.append(f"{p['sembol']} %{d*100:+.2f} = {p['tutar']*(1+d):.2f} USDT")
