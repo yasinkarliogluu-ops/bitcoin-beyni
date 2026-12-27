@@ -1,10 +1,11 @@
 name: Bitcoin Beyni
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
+concurrency: bitcoin
 jobs:
   tara:
     runs-on: ubuntu-latest    
