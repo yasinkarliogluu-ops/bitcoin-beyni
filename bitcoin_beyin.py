@@ -47,7 +47,7 @@ sonuc.sort(key=lambda x:x[1],reverse=True);his=int(requests.get("https://api.alt
 try:
  import xml.etree.ElementTree as ET
  basliklar=[]
- for u in ["https://www.coindesk.com/arc/outboundfeeds/rss/","https://cointelegraph.com/rss"]:
+ for u in ["https://www.coindesk.com/arc/outboundfeeds/rss/","https://cointelegraph.com/rss","https://decrypt.co/feed","https://bitcoinmagazine.com/feed","https://cryptoslate.com/feed/","https://u.today/rss"]:
   kok=ET.fromstring(requests.get(u,timeout=10).content)
   basliklar+=[i.findtext("title","").lower() for i in kok.iter("item")][:5]
  iyi=sum(any(k in b for k in ["etf","listing","partnership","launch","approval","record"]) for b in basliklar)
