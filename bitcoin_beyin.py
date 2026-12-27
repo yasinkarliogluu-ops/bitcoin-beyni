@@ -13,7 +13,7 @@ def rsi(f,p=14):
  return 100 if l==0 else 100-100/(1+(g/p)/(l/p))
 def puanla(s):
  try:
-  d=requests.get(f"{BASE}/api/v3/klines",params={"symbol":s,"interval":"15m","limit":210},timeout=15).json()
+  d=requests.get(f"{BASE}/api/v3/klines",params={"symbol":s,"interval":"5m","limit":210},timeout=15).json()
   f=[float(x[4]) for x in d];h=[float(x[5]) for x in d]
  except:return None
  if len(f)<200:return None
@@ -60,7 +60,7 @@ if kasa["pozisyon"]:
   print("POZISYON:",p["sembol"],f"%{d*100:.2f}")
   if d<=-0.03 or d>=0.06:
    kasa["usdt"]+=p["tutar"]*(1+d);print("SATTI:",p["sembol"],f"%{d*100:.2f}");kasa["pozisyon"]=None
-elif sonuc and sonuc[0][1]>=75:
+elif sonuc and sonuc[0][1]>=85:
  tutar=kasa["usdt"]*0.20;kasa["usdt"]-=tutar
  kasa["pozisyon"]={"sembol":sonuc[0][0],"alis":sonuc[0][3],"tutar":tutar}
  print("TEST ALDI:",sonuc[0][0],round(tutar,2),"USDT")
@@ -69,5 +69,5 @@ print("KASA:",round(toplam,2),"USDT | Nakit:",round(kasa["usdt"],2))
 json.dump(kasa,open("kasa.json","w"))
 t=os.environ.get("TELEGRAM_TOKEN");c=os.environ.get("TELEGRAM_CHAT")
 mesaj=f"Bitcoin Beyni\nEn iyi: {sonuc[0][0]} {sonuc[0][1]} puan\nKasa: {round(toplam,2)} USDT\nPozisyon: {kasa['pozisyon']}"
-requests.post(f"https://api.telegram.org/bot{t}/sendMessage",data={"chat_id":c,"text":mesaj})
+if __import__("datetime").datetime.now().minute%15<5:requests.post(f"https://api.telegram.org/bot{t}/sendMessage",data={"chat_id":c,"text":mesaj})
 
