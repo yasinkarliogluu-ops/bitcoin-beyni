@@ -42,7 +42,7 @@ def puanla(s):
     oi=requests.get("https://api.bybit.com/v5/market/open-interest",params={"category":"linear","symbol":s,"intervalTime":"15min","limit":2},timeout=5).json()["result"]["list"]
     oi_artis=float(oi[0]["openInterest"])/float(oi[-1]["openInterest"]) if len(oi)>1 else 1
     if fr<0 and oi_artis>1.03 and oran>=1.5:puan+=40;sebep.append(f"SIKISMA funding {fr*100:.3f} OI x{oi_artis:.2f}")
-    elif fr<-0.0005:puan+=20;sebep.append(f"Funding ters {fr*100:.3f}")
+    elif fr<0:puan+=5;sebep.append(f"Funding ters {fr*100:.3f}")
    except:pass
    return s,puan,round(r),fiyat,sebep
 r=requests.get(f"{BASE}/api/v3/ticker/24hr",timeout=15).json()
