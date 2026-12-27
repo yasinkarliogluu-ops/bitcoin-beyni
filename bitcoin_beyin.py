@@ -25,9 +25,13 @@ def puanla(s):
   if fiyat>=max(kapanis[-24:-1])*0.995:puan+=10;sebep.append("Zirveye yakin")
   base=s[:-4]
   if base.startswith("1000"):base=base[4:]
-      try:	    fr=float(requests.get("https://www.okx.com/api/v5/public/funding-rate",params={"instId":f"{base}-USDT-SWAP"},timeout=10).json()["data"][0]["fundingRate"])
-	                      oi=requests.get("https://www.okx.com/api/v5/rubik/stat/contracts/open-interest-history",params={"ccy":base,"period":"1H"},timeout=10).json().get("data",[])
-	    oi_artis=float(oi[0][1])/float(oi[-1][1]) if len(oi)>4 and float(oi[-1][1]) else 1
-	    if fr<-0.0001 and oi_artis>1.01 and oran>=1.3:puan+=25;sebep.append(f"SIKISMA Funding ters {fr*100:.3f} OI x{oi_artis:.2f}")
-	    except:pass
-	             
+  try:
+     fr=float(requests.get("https://www.okx.com/api/v5/public/funding-rate",params={"instId":f"{base}-USDT-SWAP"},timeout=10).json()["data"][0]["fundingRate"])
+     oi=requests.get("https://www.okx.com/api/v5/rubik/stat/contracts/open-interest-history",params={"ccy":base,"period":"1H"},timeout=10).json().get("data",[])
+    oi_artis=float(oi[0][1])/float(oi[-1][1]) if len(oi)>4 and float(oi[-1][1]) else 1
+   if fr<-0.0001 and oi_artis>1.01 and oran>=1.3:puan+=25;sebep.append(f"SIKISMA Funding ters {fr*100:.3f} OI x{oi_artis:.2f}")
+  except:pass
+   return puan,sebep,fiyat,r,oran,degisim
+ except:return None
+def gonder(mesaj):
+ token=os.environ.get("BOT_TOKEN");chat
