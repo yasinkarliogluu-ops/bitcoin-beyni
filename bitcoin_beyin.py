@@ -56,7 +56,7 @@ if kasa["pozisyon"]:
   print("POZISYON:",p["sembol"],f"%{d*100:.2f}")
   if d<=-0.03 or d>=0.06:
    kasa["usdt"]+=p["tutar"]*(1+d);print("SATTI:",p["sembol"],f"%{d*100:.2f}");kasa["pozisyon"]=None
-elif sonuc and sonuc[0][1]>=85:
+elif sonuc and sonuc[0][1]>=75:
  tutar=kasa["usdt"]*0.20;kasa["usdt"]-=tutar
  kasa["pozisyon"]={"sembol":sonuc[0][0],"alis":sonuc[0][3],"tutar":tutar}
  print("TEST ALDI:",sonuc[0][0],round(tutar,2),"USDT")
