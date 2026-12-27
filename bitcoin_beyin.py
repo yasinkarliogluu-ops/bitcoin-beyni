@@ -62,7 +62,7 @@ if sonuc and sonuc[0][1]>=85:print("SINYAL:",sonuc[0][0],sonuc[0][1],"puan - TES
 else:print("85 ustu yok, alim yok")
 import json,os
 kasa=json.load(open("kasa.json")) if os.path.exists("kasa.json") else {"usdt":100.0,"pozisyon":None}
-fiyatlar={s[0]:s[3] for s in sonuc};esik=85+(5 if len(kasa.get("defter",[]))>=3 and sum(x["kar"] for x in kasa["defter"][-3:])<0 else 0)
+fiyatlar={s[0]:s[3] for s in sonuc};esik=85+(5 if len(kasa.get("defter",[]))>=3 and sum(x["kar"] for x in kasa["defter"][-3:])<0 else 0);btc=float(requests.get("https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT",timeout=10).json()["priceChangePercent"]);print("BTC 24S:",btc);esik+=15 if btc<-3 else 0;esik+=10 if sonuc and sum(x["kar"] for x in kasa.get("defter",[]) if x["sembol"]==sonuc[0][0])<0 else 0;esik+=10 if sum(x["kar"] for x in kasa.get("defter",[]) if x.get("saat")==__import__("datetime").datetime.now().hour)<0 else 0;print("ESIK:",esik)
 if kasa["pozisyon"]:
 
  p=kasa["pozisyon"];f=fiyatlar.get(p["sembol"])
@@ -70,7 +70,7 @@ if kasa["pozisyon"]:
   d=(f-p["alis"])/p["alis"]
   print("POZISYON:",p["sembol"],f"%{d*100:.2f}")
   if d<=-0.03 or d>=0.06:
-   kasa["usdt"]+=p["tutar"]*(1+d);print("SATTI:",p["sembol"],f"%{d*100:.2f}");kasa["pozisyon"]=None;kasa.setdefault("defter",[]).append({"sembol":p["sembol"],"puan":p.get("puan",0),"kar":round(d*100,2)})
+   kasa["usdt"]+=p["tutar"]*(1+d);print("SATTI:",p["sembol"],f"%{d*100:.2f}");kasa["pozisyon"]=None;kasa.setdefault("defter",[]).append({"sembol":p["sembol"],"puan":p.get("puan",0),"kar":round(d*100,2),"saat":__import__("datetime").datetime.now().hour})
 elif sonuc and sonuc[0][1]>=esik:
  tutar=kasa["usdt"]*0.20;kasa["usdt"]-=tutar
  kasa["pozisyon"]={"sembol":sonuc[0][0],"alis":sonuc[0][3],"tutar":tutar,"puan":sonuc[0][1]}
