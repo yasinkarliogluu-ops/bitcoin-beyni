@@ -21,3 +21,4 @@ jobs:
           python-version: "3.11"
       - run: pip install requests
       - run: python bitcoin_beyin.py
+      - run: git config user.email "bot@bot.com";git config user.name bot;git add kasa.json;git commit -m kasa||true;git push||true
