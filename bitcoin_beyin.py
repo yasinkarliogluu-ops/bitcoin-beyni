@@ -82,7 +82,7 @@ for p in list(pozisyonlar):
   try:f=float(requests.get("https://data-api.binance.vision/api/v3/ticker/price",params={"symbol":p["sembol"]},timeout=10).json()["price"])
   except:f=p["alis"]
  p["son"]=f;d=(f-p["alis"])/p["alis"]
- if d<=-0.01 or d>=0.01 or time.time()-p.get("zaman",0)>7200:
+ if d<=-0.01 or d>=0.01 or time.time()-p.get("zaman",0)>7200 or p["sembol"] not in [x[0] for x in sonuc]:
   kasa["usdt"]+=p["tutar"]*(1+d);pozisyonlar.remove(p);durum.append(f"SATTI {p['sembol']} %{d*100:+.2f}")
   kasa.setdefault("defter",[]).append({"sembol":p["sembol"],"puan":p.get("puan",0),"kar":round(d*100,2),"saat":__import__("datetime").datetime.now().hour})
  else:durum.append(f"{p['sembol']} %{d*100:+.2f} = {p['tutar']*(1+d):.2f} USDT")
