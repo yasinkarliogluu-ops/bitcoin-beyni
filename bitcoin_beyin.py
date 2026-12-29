@@ -86,10 +86,12 @@ for p in list(pozisyonlar):
  if d<=-0.01 or d>=0.01 or time.time()-p.get("zaman",0)>7200 or p["sembol"] not in [x[0] for x in sonuc]:
   kasa["usdt"]+=p["tutar"]*(1+d);pozisyonlar.remove(p);durum.append(f"SATTI {p['sembol']} %{d*100:+.2f}")
   kasa.setdefault("defter",[]).append({"sembol":p["sembol"],"puan":p.get("puan",0),"kar":round(d*100,2),"saat":__import__("datetime").datetime.now().hour})
+  kasa["defter"][-1]["zaman"]=time.time()
  else:durum.append(f"{p['sembol']} %{d*100:+.2f} = {p['tutar']*(1+d):.2f} USDT")
 for s,puan,r,fiyat,se in sonuc:
  if len(pozisyonlar)>=4 or puan<esik or kasa["usdt"]<10:break
  if s in [p["sembol"] for p in pozisyonlar]:continue
+ if any(x.get("sembol")==s and time.time()-x.get("zaman",0)<3600 for x in kasa.get("defter",[])):continue
  tutar=min(25.0,kasa["usdt"]);kasa["usdt"]-=tutar;pozisyonlar.append({"sembol":s,"alis":fiyat,"son":fiyat,"tutar":tutar,"puan":puan,"zaman":__import__("time").time()});durum.append(f"YENI ALDI {s} {tutar:.2f} USDT Puan:{puan}")
 kasa["pozisyonlar"]=pozisyonlar;kasa["pozisyon"]=pozisyonlar[0] if pozisyonlar else None
 toplam=kasa["usdt"]+sum(p["tutar"]*p.get("son",p["alis"])/p["alis"] for p in pozisyonlar)
