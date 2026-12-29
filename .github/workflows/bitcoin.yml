@@ -20,6 +20,6 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install requests
-      - run: for i in 1 2 3 4 5 6; do python bitcoin_beyin.py; git config user.email "bot@bot.com"; git config user.name bot; git add kasa.json; git commit -m kasa||true; git pull --rebase origin main||true; git push||true; sleep 540; done
+      - run: for i in 1 2 3 4 5 6; do python bitcoin_beyin.py; git config user.email "bot@bot.com"; git config user.name bot; git add kasa.json; git commit -m kasa||true; git pull --rebase origin main||true; git push||true; sleep 90; done
       - run: git config user.email "bot@bot.com";git config user.name bot;git add kasa.json;git commit -m kasa||true;git push||true
       - run: git push origin HEAD:main
