@@ -18,7 +18,7 @@ def puanla(s):
   d=requests.get(f"{BASE}/api/v3/klines",params={"symbol":s,"interval":"5m","limit":210},timeout=15).json()
   f=[float(x[4]) for x in d];h=[float(x[5]) for x in d]
  except:return None
- if len(f)<200:return None
+ if len(f)<200 or max(f[-48:])/min(f[-48:])<1.004:return None
  fiyat=f[-1];e20,e50,e200=ema(f,20),ema(f,50),ema(f,200);r=rsi(f)
  oran=h[-1]/(sum(h[-21:-1])/20);direnc=max(f[-51:-1]);puan=0;sebep=[]
  if fiyat>e20>e50:puan+=15;sebep.append("Trend yukari")
