@@ -36,6 +36,7 @@ def puanla(s):
  if f[-1]>f[-13]:puan+=10;sebep.append("Momentum")
  if f[-1]/f[-9]>1.08:puan-=20;sebep.append("Asiri pump")
  if f[-1]<e20:puan-=10
+  hiz=(f[-1]/f[-13]-1)*100;puan+=15 if hiz>=3 else 10 if hiz>=2 else 5 if hiz>=1 else 0;sebep.append(f"Hiz %{hiz:.1f}") if hiz>=1 else None
  if True:
    try:
     fr=float(requests.get("https://www.okx.com/api/v5/public/funding-rate",params={"instId":s[:-4]+"-USDT-SWAP"},timeout=5).json()["data"][0]["fundingRate"])
